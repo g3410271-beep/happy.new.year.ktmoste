@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{width:min(100vw,calc(100vh * 1122 / 1560));aspect-ratio:1122/1560;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" width="1122" height="1560" aria-label="Happy new year"></canvas>
+<script>
+const W=1122,H=1560,c=document.getElementById('c'),g=c.getContext('2d');
+const done=document.createElement('canvas'),d=done.getContext('2d');
+done.width=W; done.height=H;
+const R=Math.random, CODE="def bloom():{}[]<>=+*#01;import_love()for&%$", STEP=8;
+let dots=[],start=null,next=0;
+function add(x,y,col,at){
+  dots.push({x,y,col,ch:CODE[R()*CODE.length|0],at:at+R()*.7,sx:R()*W,sy:R()*H});
+}
+function curve(p,col,at,step=9){          // منحنى بيزيه من 4 نقاط
+  const f=(t,i)=>(1-t)**3*p[i]+3*(1-t)**2*t*p[i+2]+3*(1-t)*t*t*p[i+4]+t**3*p[i+6];
+  let lx=p[0],ly=p[1];
+  for(let t=0;t<=1;t+=.004){
+    const x=f(t,0),y=f(t,1);
+    if(Math.hypot(x-lx,y-ly)>=step){add(x,y,col,at);lx=x;ly=y}
+  }
+}
+function flower(cx,cy,r,col,rim,at){
+  const rot=R()*.6-.3;
+  for(let k=0;k<5;k++){
+    const a=rot-Math.PI/2+k*Math.PI*.4;
+    const pt=(u,v)=>{const th=a+v*.6*Math.sin(Math.PI*Math.min(u,.82)), q=r*u*(1-.2*(1-Math.abs(v))*u**8);
+      return [cx+q*Math.cos(th),cy+q*Math.sin(th)*.92]};
+    for(let u=.3;u<.9;u+=9/r) for(let v=-.6;v<=.6;v+=12/(r*u+12)) add(...pt(u,v),col,at);
+    for(let v=-1;v<=1;v+=9/r) add(...pt(1,v),rim,at);          // طرف البتلة
+    for(let u=.25;u<1;u+=9/r){add(...pt(u,-1),rim,at);add(...pt(u,1),rim,at)}
+  }
+  for(let i=0;i<9;i++){const a=i*.7,q=r*(.16+i%2*.12);add(cx+q*Math.cos(a),cy+q*Math.sin(a),'#ffd56b',at+.6)}
+}
+function prepare(){
+  // القمر
+  for(let y=-135;y<=135;y+=10) for(let x=-135;x<=135;x+=9){
+    const q=Math.hypot(x,y); if(q>135) continue;
+    const spot=Math.sin(x*.045)+Math.cos(y*.06+x*.02)>.9;
+    add(296+x,182+y,spot?'#9c8390':'#f6dde8',7);
+  }
+  // السيقان
+  const F=[[565,290,75],[372,272,52],[470,240,30],[820,290,48],[700,365,82],[852,395,56],[478,420,82],[375,450,45],
+    [262,495,58],[632,478,92],[845,500,68],[748,540,70],[500,572,82],[356,590,60],[840,640,62],[618,650,84],[408,678,45],[736,715,75]];
+  for(const [x,y] of F) curve([650,975,645,850,(x+650)/2,y+180,x,y],'#b9728f',2.2,11);
+  // الغلاف
+  curve([225,640,330,590,420,800,640,860],'#e79ac0',3); curve([225,640,300,790,480,740,640,940],'#e79ac0',3);
+  curve([1035,575,960,500,900,780,660,870],'#e79ac0',3); curve([1035,575,1000,760,760,780,660,940],'#e79ac0',3);
+  // العقدة والشرائط
+  for(const o of [0,16]){
+    const c='#ff7fba';
+    curve([650,965,500,860,440,960+o,490,1030-o],c,1); curve([490,1030-o,540,1070,600,990,650,985],c,1);
+    curve([665,965,800,860,880,960+o,835,1010-o],c,1); curve([835,1010-o,780,1030,720,980,665,985],c,1);
+    curve([645,990,560,1200+o,300,1010,135,1270+o],c,.4); curve([645,990,620,1160,500,1330+o,395,1265],c,.4);
+    curve([670,990,760,1100+o,900,1150,800,1290],c,.6); curve([800,1290,770,1340,900,1345,945,1330+o],c,.6);
+  }
+  for(let i=0;i<9;i++) curve([656,975,650,1080,610+i*14,1180,590+i*21,1310-i%3*25],'#f3b5cf',.2,12);
+  // الأزهار
+  F.forEach(([x,y,r],i)=>{
+    const white=[4,7,10,12,16,17].includes(i);
+    flower(x,y,r,white?'#c99bb0':'#d9588f',white?'#fff0f6':'#ff9cc6',4+(850-y)/600*2);
+  });
+  // الفراشات
+  for(const [x,y] of [[745,140],[990,468],[278,798],[925,1125]])
+    for(const m of [-1,1]){
+      curve([x,y,x+m*30,y-65,x+m*65,y-35,x+m*8,y+5],'#ffd3e6',8,8);
+      curve([x+m*8,y+5,x+m*55,y+20,x+m*30,y+55,x,y+12],'#ffd3e6',8,8);
+    }
+  dots.sort((a,b)=>a.at-b.at);
+  requestAnimationFrame(draw);
+}
+function put(ctx,ch,x,y,col){ctx.fillStyle=col;ctx.fillText(ch,x,y)}
+function setup(ctx){ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.textBaseline='middle'}
+function draw(ms){
+  if(start===null){start=ms;next=0;d.clearRect(0,0,W,H)}
+  const t=(ms-start)/1000;
+  g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  setup(d);
+  while(next<dots.length && t>=dots[next].at+1){const p=dots[next++]; put(d,p.ch,p.x,p.y,p.col)}
+  g.drawImage(done,0,0);
+  setup(g);
+  for(let i=next;i<dots.length && dots[i].at<=t;i++){
+    const p=dots[i], k=Math.max(0,t-p.at), e=1-Math.pow(1-k,3);
+    put(g,p.ch,p.sx+(p.x-p.sx)*e,p.sy+(p.y-p.sy)*e,p.col);
+  }
+  // الخطّاف: سطر يُكتب في البداية
+  if(t<3){
+    const line='> someone_made_this_for_you.run()';
+    g.font='38px monospace'; g.textAlign='left'; g.fillStyle='#ff9cc8';
+    g.globalAlpha=t<2.4?1:(3-t)/.6;
+    g.fillText(line.slice(0,t*22|0)+(t*3%1<.5?'▌':''),180,700);
+    g.globalAlpha=1;
+  }
+  // بتلات من الرموز تتساقط
+  if(t>9){
+    g.font='bold 24px monospace'; g.textAlign='center';
+    for(let i=0;i<30;i++){
+      const y=(i*173+(t-9)*(40+i%5*12))%1440-20, x=(i*397)%W+Math.sin(t+i)*30;
+      put(g,'*{}<>'[i%5],x,y,'#ff9cc8');
+    }
+  }
+  // الرسالة
+  if(t>9.5){
+    g.save(); g.globalAlpha=Math.min(1,(t-9.5)/1.5); g.textAlign='center';
+    g.font="700 100px 'Dancing Script', cursive"; g.shadowColor='#ff6fb0'; g.shadowBlur=30;
+    put(g,'Happy new year 🕛',W/2,1480,'#ffe3f0'); g.restore();
+  }
+  requestAnimationFrame(draw);
+}
+c.onclick=()=>start=null;
+document.fonts.load("700 100px 'Dancing Script'").finally(prepare);
+</script>
+</body>
+</html>
